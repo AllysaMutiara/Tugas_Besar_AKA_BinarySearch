@@ -1,5 +1,5 @@
 # Dataset 
-PATH = "D:/AKA/creditcard.csv"
+PATH = "D:/AKA/data_selected.csv"
 LABEL = "Amount"
 N = 100000
 
