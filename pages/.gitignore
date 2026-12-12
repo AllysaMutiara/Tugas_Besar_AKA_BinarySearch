@@ -1,0 +1,4 @@
+# .gitignore di root mengabaikan *.csv. Baris ini mengecualikan
+# dataset hasil build_pages.py agar ikut di-push ke GitHub
+# (dibutuhkan Cloudflare Pages).
+!data.csv

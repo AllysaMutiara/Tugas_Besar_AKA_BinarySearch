@@ -1,0 +1,5 @@
+# Cross-origin isolation: browser memberi timer presisi tinggi
+# (performance.now ~5 µs, bukan ~100 µs) sehingga waktu pencarian lebih akurat.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
