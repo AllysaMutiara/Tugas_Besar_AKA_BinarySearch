@@ -1,7 +1,6 @@
 # search/rekursif.py
 # Binary search versi REKURSIF.
-# Nama dan isi fungsi sama dengan search/iteratif.py.
-# Semua fungsi mengembalikan (hasil, jumlah_perbandingan).
+# Semua fungsi mengembalikan (hasil, jumlah_putaran).
 # Parameter low/high opsional: pemanggilan cukup fungsi(arr, target).
 
 
@@ -12,22 +11,21 @@ def binary_search(arr, target, low=0, high=None):
         high = len(arr) - 1
 
     hasil = -1
-    perbandingan = 0
+    putaran = 0
 
     if low <= high:
         mid = (low + high) // 2
-        perbandingan += 1
+        putaran = 1
         if arr[mid] == target:
             hasil = mid
+        elif arr[mid] < target:
+            hasil, sisa = binary_search(arr, target, mid + 1, high)
+            putaran += sisa
         else:
-            perbandingan += 1
-            if arr[mid] < target:
-                hasil, sisa = binary_search(arr, target, mid + 1, high)
-            else:
-                hasil, sisa = binary_search(arr, target, low, mid - 1)
-            perbandingan += sisa
+            hasil, sisa = binary_search(arr, target, low, mid - 1)
+            putaran += sisa
 
-    return hasil, perbandingan
+    return hasil, putaran
 
 
 # Posisi pertama yang arr[i] >= target (len(arr) jika tidak ada).
@@ -36,18 +34,18 @@ def lower_bound(arr, target, low=0, high=None):
         high = len(arr)
 
     hasil = low
-    perbandingan = 0
+    putaran = 0
 
     if low < high:
         mid = (low + high) // 2
-        perbandingan += 1
+        putaran += 1
         if arr[mid] < target:
             hasil, sisa = lower_bound(arr, target, mid + 1, high)
         else:
             hasil, sisa = lower_bound(arr, target, low, mid)
-        perbandingan += sisa
+        putaran += sisa
 
-    return hasil, perbandingan
+    return hasil, putaran
 
 
 # Posisi pertama yang arr[i] > target (len(arr) jika tidak ada).
@@ -56,15 +54,15 @@ def upper_bound(arr, target, low=0, high=None):
         high = len(arr)
 
     hasil = low
-    perbandingan = 0
+    putaran = 0
 
     if low < high:
         mid = (low + high) // 2
-        perbandingan += 1
+        putaran += 1
         if arr[mid] <= target:
             hasil, sisa = upper_bound(arr, target, mid + 1, high)
         else:
             hasil, sisa = upper_bound(arr, target, low, mid)
-        perbandingan += sisa
+        putaran += sisa
 
-    return hasil, perbandingan
+    return hasil, putaran

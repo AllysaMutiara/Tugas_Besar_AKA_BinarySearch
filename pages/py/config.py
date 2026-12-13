@@ -1,7 +1,7 @@
 # Dataset 
-PATH = "D:/AKA/data_selected.csv"
+PATH = "D:/TugasBesarAKA/creditcard1k.csv"
 LABEL = "Amount"
-N = 100000
+N = 285000
 
 # Slider input size (grafik)
 N_MIN = 1000
@@ -16,7 +16,6 @@ SEED = 42
 
 # Tampilan data
 BARIS_PER_HAL = 20
-MAKS_HASIL = 100
 
 # Pesan
 PESAN_KOSONG = "Data tidak ditemukan"

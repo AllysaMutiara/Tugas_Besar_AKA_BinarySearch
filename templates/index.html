@@ -86,7 +86,7 @@
 
       <section class="kartu k5">
         <div class="kartu-kepala">
-          <h2>Jumlah perbandingan</h2>
+          <h2>Jumlah putaran</h2>
           <span class="catatan" id="catatanBanding">iteratif vs rekursif</span>
         </div>
         <div class="grafik-tinggi" style="height:358px">
@@ -552,6 +552,41 @@ $("jenis").onchange = () => {
 for (const id of ["nilai", "nilaiMin", "nilaiMax"])
   $(id).addEventListener("keydown", (e) => e.key === "Enter" && $("tombolCari").click());
 
+// Hasil pencarian terakhir dan halaman yang sedang dilihat
+let hasilCari = null, halamanCari = 1;
+
+// Menampilkan hasil pencarian per halaman (BARIS_PER_HAL baris per halaman)
+function tampilHasilCari() {
+  const r = hasilCari;
+  const per = CFG.baris_per_hal;
+  const totalHal = Math.max(1, Math.ceil(r.baris.length / per));
+  halamanCari = Math.min(Math.max(1, halamanCari), totalHal);
+  const awal = (halamanCari - 1) * per;
+  const potong = r.baris.slice(awal, awal + per);
+
+  const indeks = r.indeks !== undefined ? `<div><span>indeks</span><b>${r.indeks}</b></div>` : "";
+  const navigasi = totalHal > 1 ? `
+      <div class="halaman">
+        <button class="ikon-btn" data-hal-cari="1" title="Halaman pertama" ${halamanCari <= 1 ? "disabled" : ""}>${ikon("first")}</button>
+        <button class="ikon-btn" data-hal-cari="${halamanCari - 1}" title="Sebelumnya" ${halamanCari <= 1 ? "disabled" : ""}>${ikon("prev")}</button>
+        <span class="info">Halaman ${halamanCari} / ${totalHal} · ${r.jumlah.toLocaleString("id-ID")} data</span>
+        <button class="ikon-btn" data-hal-cari="${halamanCari + 1}" title="Berikutnya" ${halamanCari >= totalHal ? "disabled" : ""}>${ikon("next")}</button>
+        <button class="ikon-btn" data-hal-cari="${totalHal}" title="Halaman terakhir" ${halamanCari >= totalHal ? "disabled" : ""}>${ikon("last")}</button>
+      </div>` : "";
+
+  $("hasilCari").innerHTML = `
+      <div class="statistik">
+        <div><span>ditemukan (k)</span><b>${r.jumlah.toLocaleString("id-ID")}</b></div>${indeks}
+        <div><span>waktu</span><b>${r.waktu_us.toFixed(2)} µs</b></div>
+        <div><span>putaran</span><b>${r.perbandingan}</b></div>
+      </div>
+      ${navigasi}
+      <div class="tabel-wadah pendek"><div class="gulung"><table>${tabelHtml(potong)}</table></div></div>`;
+
+  for (const tombol of $("hasilCari").querySelectorAll("[data-hal-cari]"))
+    tombol.onclick = () => { halamanCari = parseInt(tombol.dataset.halCari); tampilHasilCari(); };
+}
+
 $("tombolCari").onclick = async () => {
   const jenis = $("jenis").value;
   const p = new URLSearchParams({ jenis, versi: $("versiCari").value });
@@ -561,15 +596,10 @@ $("tombolCari").onclick = async () => {
   try {
     const r = await api(`/cari?${p}`);
     if (!r.ditemukan) { pesan($("hasilCari"), r.pesan, true); return; }
-    const indeks = r.indeks !== undefined ? `<div><span>indeks</span><b>${r.indeks}</b></div>` : "";
-    $("hasilCari").innerHTML = `
-      <div class="statistik muncul">
-        <div><span>ditemukan (k)</span><b>${r.jumlah.toLocaleString("id-ID")}</b></div>${indeks}
-        <div><span>waktu</span><b>${r.waktu_us.toFixed(2)} µs</b></div>
-        <div><span>perbandingan</span><b>${r.perbandingan}</b></div>
-      </div>
-      ${r.jumlah > r.ditampilkan ? `<div class="info" style="margin-bottom:8px">Ditampilkan ${r.ditampilkan} dari ${r.jumlah.toLocaleString("id-ID")} data.</div>` : ""}
-      <div class="tabel-wadah pendek"><div class="gulung"><table>${tabelHtml(r.baris)}</table></div></div>`;
+    hasilCari = r;
+    halamanCari = 1;
+    tampilHasilCari();
+    $("hasilCari").querySelector(".statistik").classList.add("muncul");
   } catch (err) { pesan($("hasilCari"), err.message, true); }
 };
 
@@ -629,7 +659,7 @@ function gambarGrafik(g) {
       { label: "Iteratif", data: ambil(g.perbandingan_iteratif), backgroundColor: W.biru },
       { label: "Rekursif", data: ambil(g.perbandingan_rekursif), backgroundColor: W.cyan },
     ].map(d => ({ borderRadius: 4, maxBarThickness: 12, categoryPercentage: .75, barPercentage: .85, ...d })) },
-    options: { ...umum, animation: animasiGrafik(24, 700), scales: sumbu("jumlah perbandingan") },
+    options: { ...umum, animation: animasiGrafik(24, 700), scales: sumbu("jumlah putaran") },
   });
 
   const rata = (a) => a.reduce((x, y) => x + y, 0) / a.length;

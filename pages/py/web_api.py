@@ -12,7 +12,7 @@ import benchmark
 import data
 import kelola
 import pencarian
-from config import BARIS_PER_HAL, LABEL, LOOP, MAKS_HASIL, PESAN_KOSONG
+from config import BARIS_PER_HAL, LABEL, LOOP, PESAN_KOSONG
 
 PATH_CSV = "/data.csv"          # file di sistem file virtual Pyodide
 PATH_UNDUH = "/data_unduh.csv"
@@ -59,7 +59,6 @@ def get_config(q):
         "step": langkah,
         "total_data": total,
         "baris_per_hal": BARIS_PER_HAL,
-        "maks_hasil": MAKS_HASIL,
         "ulangan": LOOP,
         "label": LABEL,
         "kolom": kelola.ambil_kolom(),

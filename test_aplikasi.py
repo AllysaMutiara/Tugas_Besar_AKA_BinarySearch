@@ -110,7 +110,7 @@ class UjiDataDanFitur(unittest.TestCase):
             self.assertEqual(k, kunci.count(5.5))
             self.assertEqual(k, fitur.cari_duplikat(5.5, versi)[1])     # sama dengan fitur.py asli
             self.assertTrue(all(b["Amount"] == 5.5 for b in baris))
-            self.assertLessEqual(len(baris), config.MAKS_HASIL)
+            self.assertEqual(len(baris), k)
 
             _, k, _, _ = pencarian.cari_rentang(5, 100, versi)
             self.assertEqual(k, sum(1 for x in kunci if 5 <= x <= 100))
