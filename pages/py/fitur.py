@@ -1,6 +1,6 @@
 import time
 
-from config import MAKS_HASIL, PESAN_KOSONG
+from config import PESAN_KOSONG
 from data import ambil_data
 from algoritma import bs_iteratif, bs_rekursif
 from algoritma import batas_bawah_iteratif, batas_bawah_rekursif
@@ -48,7 +48,7 @@ def cari_satu(target, versi):
 
 
 # Mencari semua data dengan Amount == target (duplikat)
-# Return: daftar baris (maks MAKS_HASIL), k (jumlah data), waktu, atau PESAN_KOSONG
+# Return: semua baris yang cocok, k (jumlah data), waktu, atau PESAN_KOSONG
 def cari_duplikat(target, versi):
     _cek_versi(versi)
     data, kunci = ambil_data()
@@ -62,14 +62,13 @@ def cari_duplikat(target, versi):
     if k == 0:
         return PESAN_KOSONG
 
-    # Jumlah yang ditampilkan dibatasi MAKS_HASIL, tapi k tetap jumlah sebenarnya
-    baris = data[awal:min(akhir, awal + MAKS_HASIL)]
-
+    # Semua data yang cocok dikirim, pembagian per halaman dilakukan di tampilan web
+    baris = data[awal:akhir]
     return baris, k, waktu
 
 
 # Mencari semua data dengan nilai_min <= Amount <= nilai_max
-# Return: daftar baris (maks MAKS_HASIL), k (jumlah data), waktu, atau PESAN_KOSONG
+# Return: semua baris yang cocok, k (jumlah data), waktu, atau PESAN_KOSONG
 def cari_rentang(nilai_min, nilai_max, versi):
     _cek_versi(versi)
 
@@ -87,7 +86,7 @@ def cari_rentang(nilai_min, nilai_max, versi):
     if k == 0:
         return PESAN_KOSONG
 
-    baris = data[awal:min(akhir, awal + MAKS_HASIL)]
+    baris = data[awal:akhir]
 
     return baris, k, waktu
 

@@ -1,6 +1,16 @@
 import csv
 from config import PATH, LABEL, N, BARIS_PER_HAL
 
+# Insertion sort
+def insertion_sort(arr, key=lambda x: x):
+    for i in range(1, len(arr)):
+        item = arr[i]
+        j = i - 1
+        while j >= 0 and key(arr[j]) > key(item):
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = item
+
 # Menyimpan seluruh data transaksi
 _data = []
 
@@ -25,8 +35,8 @@ def muat_data():
 
             _data.append(baris)
 
-    # Mengurutkan data berdasarkan Amount (Timsort)
-    _data.sort(key=lambda x: x[LABEL])
+    # Mengurutkan data berdasarkan Amount (Insertion Sort)
+    insertion_sort(_data, key=lambda x: x[LABEL])
 
     # Mengambil nilai Amount saja
     _kunci = []

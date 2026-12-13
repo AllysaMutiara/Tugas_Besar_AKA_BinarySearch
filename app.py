@@ -11,7 +11,7 @@ import benchmark
 import data
 import kelola
 import pencarian
-from config import BARIS_PER_HAL, LABEL, LOOP, MAKS_HASIL, PATH, PESAN_KOSONG
+from config import BARIS_PER_HAL, LABEL, LOOP, PATH, PESAN_KOSONG
 
 app = Flask(__name__)
 _kunci_akses = threading.Lock()   # cegah baca & ubah data bersamaan
@@ -81,7 +81,6 @@ def config():
         "step": langkah,
         "total_data": total,
         "baris_per_hal": BARIS_PER_HAL,
-        "maks_hasil": MAKS_HASIL,
         "ulangan": LOOP,
         "label": LABEL,
         "kolom": kelola.ambil_kolom(),
@@ -154,7 +153,9 @@ def grafik():
     with _kunci_akses:
         total = len(data.ambil_data()[1])
         try:
-            hasil = benchmark.data_grafik(n_max if n_max else total, mode)
+            if not n_max:
+                n_max = total
+            hasil = benchmark.data_grafik(n_max, mode)
         except ValueError as e:
             raise InputSalah(str(e))
     return jsonify(hasil)

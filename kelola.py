@@ -2,15 +2,14 @@
 # Tambahan untuk data.py (data.py TIDAK diubah):
 #   muat()        -> memanggil data.muat_data() asli, lalu menyiapkan CRUD
 #   simpan_data() -> menulis data kembali ke CSV
-#   tambah(), ubah(), hapus() -> memakai bisect.insort agar data tetap terurut
-#
+#   tambah(), ubah(), hapus() -> memakai binary search dari algoritma.py
 # CRUD bekerja langsung pada list milik data.py (data._data dan data._kunci),
 # jadi data.ambil_data() dan data.ambil_halaman() asli tetap melihat data terbaru.
-import bisect
 import csv
 import os
 
 import data
+from algoritma import batas_bawah_iteratif, batas_atas_iteratif
 from config import LABEL
 
 _per_id = {}     # id -> baris, supaya ubah/hapus tidak perlu mencari linear
@@ -37,15 +36,30 @@ def muat(path=None):
         kolom = list(reader.fieldnames or [])
         if LABEL not in kolom:
             raise ValueError(f'Kolom "{LABEL}" tidak ada')
-        sisa = [baris for nomor, baris in enumerate(reader) if nomor >= data.N]
+        sisa = []
+        for nomor, baris in enumerate(reader):
+            if nomor >= data.N:
+                sisa.append(baris)
 
     data.muat_data()
 
     semua, _ = data.ambil_data()
     _kolom = kolom
     _sisa = sisa
-    _per_id = {b["id"]: b for b in semua}
-    _id_berikut = max(_per_id, default=0) + 1
+
+    # id = 1..len(semua) (nomor baris CSV). Disusun menurut id supaya
+    # insertion sort pada id nanti langsung kasus terbaik O(n).
+    urut_id = [None] * len(semua)
+    for b in semua:
+        urut_id[b["id"] - 1] = b
+
+    _per_id = {}
+    for b in urut_id:
+        _per_id[b["id"]] = b
+    if len(_per_id) == 0:
+        _id_berikut = 1
+    else:
+        _id_berikut = max(_per_id) + 1
     _versi += 1
 
 
@@ -57,7 +71,9 @@ def simpan_data(path=None):
     with open(sementara, "w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=_kolom, extrasaction="ignore")
         writer.writeheader()
-        for i in sorted(_per_id):
+        urut = list(_per_id)
+        data.insertion_sort(urut)
+        for i in urut:
             writer.writerow(_per_id[i])
         writer.writerows(_sisa)
     os.replace(sementara, path)
@@ -79,7 +95,12 @@ def ambil_baris(id_baris):
 
 def ambil_urutan_asli():
     """Nilai Amount dalam urutan asli CSV (urut id), untuk subset benchmark."""
-    return [_per_id[i][LABEL] for i in sorted(_per_id)]
+    urut = list(_per_id)
+    data.insertion_sort(urut)
+    hasil = []
+    for i in urut:
+        hasil.append(_per_id[i][LABEL])
+    return hasil
 
 
 # ---------------------------------------------------------------- CRUD
@@ -89,7 +110,12 @@ def _rapikan(isian, dasar=None):
     if not isinstance(isian, dict):
         raise ValueError("Data harus berupa objek JSON")
 
-    baris = dict(dasar) if dasar else {k: "0" for k in _kolom}
+    if dasar:
+        baris = dict(dasar)
+    else:
+        baris = {}
+        for k in _kolom:
+            baris[k] = "0"
 
     for k in _kolom:
         if k in isian and k != LABEL:
@@ -110,18 +136,31 @@ def _rapikan(isian, dasar=None):
 
 
 def _sisipkan(baris):
-    """Sisipkan ke posisi yang benar dengan bisect.insort (cari posisi O(log n))."""
+    """Sisipkan ke posisi yang benar. Posisi dicari dengan batas atas
+    (binary search, O(log n)), lalu elemen di kanannya digeser satu per satu."""
     semua, kunci = data.ambil_data()
     nilai = baris[LABEL]
-    posisi = bisect.bisect_right(kunci, nilai)
-    bisect.insort(kunci, nilai)          # insort menaruh di posisi bisect_right
-    semua.insert(posisi, baris)
+    posisi = batas_atas_iteratif(kunci, nilai)
 
+    # tambah satu slot kosong di belakang
+    kunci.append(None)
+    semua.append(None)
+
+    # geser elemen dari belakang sampai posisi, satu langkah ke kanan
+    i = len(kunci) - 1
+    while i > posisi:
+        kunci[i] = kunci[i - 1]
+        semua[i] = semua[i - 1]
+        i -= 1
+
+    # taruh data baru di posisi yang kosong
+    kunci[posisi] = nilai
+    semua[posisi] = baris
 
 def _keluarkan(baris):
     """Keluarkan baris dari list data tanpa merusak urutan."""
     semua, kunci = data.ambil_data()
-    posisi = bisect.bisect_left(kunci, baris[LABEL])
+    posisi = batas_bawah_iteratif(kunci, baris[LABEL])
     while semua[posisi] is not baris:    # lewati Amount kembar
         posisi += 1
     del semua[posisi]

@@ -4,8 +4,9 @@ import math
 import random
 import timeit
 
+from algoritma import bs_iteratif, bs_rekursif
 from config import N_MIN, STEPS, MAX_STEPS, LOOP, SEED
-from data import ambil_data
+from data import ambil_data, insertion_sort
 from kelola import ambil_versi, ambil_urutan_asli
 from search import iteratif, rekursif
 
@@ -28,7 +29,9 @@ def buat_subset(n):
         _cache_versi = ambil_versi()
 
     if n not in _cache:
-        _cache[n] = sorted(_asli[:n])
+        sub = _asli[:n]
+        insertion_sort(sub)
+        _cache[n] = sub
     return _cache[n]
 
 
@@ -48,8 +51,14 @@ def pilih_target(sub, mode):
 
 
 # Rata-rata waktu (detik) satu pemanggilan, diulang LOOP kali dengan timeit.
-def ukur_waktu(fungsi, *args):
-    total = timeit.timeit(lambda: fungsi(*args), number=LOOP)
+# Yang diukur algoritma.py murni (tanpa hitungan putaran).
+# Putaran dihitung terpisah dengan search/ (lihat data_grafik).
+def ukur_waktu(versi, arr, target):
+    if versi == "iteratif":
+        total = timeit.timeit(lambda: bs_iteratif(arr, target), number=LOOP)
+    else:
+        high = len(arr) - 1
+        total = timeit.timeit(lambda: bs_rekursif(arr, target, 0, high), number=LOOP)
     return total / LOOP
 
 
@@ -98,9 +107,9 @@ def data_grafik(n_max, mode):
         sub = buat_subset(n)
         target = pilih_target(sub, mode)
 
-        t_it = ukur_waktu(iteratif.binary_search, sub, target) * 1e6
-        t_rek = ukur_waktu(rekursif.binary_search, sub, target) * 1e6
-
+        t_it = ukur_waktu("iteratif", sub, target) * 1e6
+        t_rek = ukur_waktu("rekursif", sub, target) * 1e6
+        
         hasil["n"].append(n)
         hasil["iteratif"].append(t_it)
         hasil["rekursif"].append(t_rek)
@@ -109,11 +118,24 @@ def data_grafik(n_max, mode):
 
     # c dicari dengan least squares (garis lewat titik nol) terhadap
     # rata-rata waktu kedua versi: c = Σ t·log2 n / Σ (log2 n)^2
-    log_n = [math.log2(n) for n in hasil["n"]]
-    rata = [(a + b) / 2 for a, b in zip(hasil["iteratif"], hasil["rekursif"])]
-    pembagi = sum(x * x for x in log_n)
-    c = sum(t * x for t, x in zip(rata, log_n)) / pembagi if pembagi else 0.0
+    log_n = []
+    for n in hasil["n"]:
+        log_n.append(math.log2(n))
+
+    pembilang = 0.0
+    pembagi = 0.0
+    for i in range(len(log_n)):
+        rata = (hasil["iteratif"][i] + hasil["rekursif"][i]) / 2
+        pembilang += rata * log_n[i]
+        pembagi += log_n[i] * log_n[i]
+
+    if pembagi > 0:
+        c = pembilang / pembagi
+    else:
+        c = 0.0
 
     hasil["c"] = c
-    hasil["teori"] = [c * x for x in log_n]
+    hasil["teori"] = []
+    for x in log_n:
+        hasil["teori"].append(c * x)
     return hasil
