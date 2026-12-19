@@ -17,18 +17,16 @@ def bs_iteratif(arr, target):
 
 
 def bs_rekursif(arr, target, low, high):
-    hasil = -1
+    if low > high:
+        return -1
 
-    if low <= high:
-        mid = (low + high) // 2
-        if arr[mid] == target:
-            hasil = mid
-        elif arr[mid] < target:
-            hasil = bs_rekursif(arr, target, mid + 1, high)
-        else:
-            hasil = bs_rekursif(arr, target, low, mid - 1)
-
-    return hasil
+    mid = (low + high) // 2
+    if arr[mid] == target:
+        return mid
+    elif arr[mid] < target:
+        return bs_rekursif(arr, target, mid + 1, high)
+    else:
+        return bs_rekursif(arr, target, low, mid - 1)
 
 
 def batas_bawah_iteratif(arr, target):
@@ -47,16 +45,16 @@ def batas_bawah_iteratif(arr, target):
 
 
 def batas_bawah_rekursif(arr, target, low, high):
-    hasil = low
+    # Base case: batas pencarian sudah ditemukan
+    if low == high:
+        return low
 
-    if low < high:
-        mid = (low + high) // 2
-        if arr[mid] < target:
-            hasil = batas_bawah_rekursif(arr, target, mid + 1, high)
-        else:
-            hasil = batas_bawah_rekursif(arr, target, low, mid)
+    mid = (low + high) // 2
 
-    return hasil
+    if arr[mid] < target:
+        return batas_bawah_rekursif(arr, target, mid + 1, high)
+    else:
+        return batas_bawah_rekursif(arr, target, low, mid)
 
 
 def batas_atas_iteratif(arr, target):
@@ -75,13 +73,12 @@ def batas_atas_iteratif(arr, target):
 
 
 def batas_atas_rekursif(arr, target, low, high):
-    hasil = low
+    if low == high:
+        return low
 
-    if low < high:
-        mid = (low + high) // 2
-        if arr[mid] <= target:
-            hasil = batas_atas_rekursif(arr, target, mid + 1, high)
-        else:
-            hasil = batas_atas_rekursif(arr, target, low, mid)
+    mid = (low + high) // 2
 
-    return hasil
+    if arr[mid] <= target:
+        return batas_atas_rekursif(arr, target, mid + 1, high)
+    else:
+        return batas_atas_rekursif(arr, target, low, mid)
